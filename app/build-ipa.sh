@@ -27,7 +27,7 @@ for f in Sources/*.mm Sources/*.m Sources/*.c Sources/access/*.c Sources/access/
 done
 
 echo "LINK"
-clang -target "$TARGET" -isysroot "$SDK" -o "$BUILD/$APP" "$BUILD"/obj/*.o \
+clang -target "$TARGET" -isysroot "$SDK" -fuse-ld=lld -o "$BUILD/$APP" "$BUILD"/obj/*.o \
   -F"$SDK/System/Library/Frameworks" \
   -framework UIKit -framework Foundation -framework CFNetwork \
   -framework Security -framework IOSurface \
