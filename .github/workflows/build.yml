@@ -25,22 +25,26 @@ jobs:
           ASSET=$(python3 - <<'PY'
           import json
           import urllib.request
-          req = urllib.request.Request(
-              "https://api.github.com/repos/ProcursusTeam/ldid/releases/latest",
-              headers={"User-Agent": "gha"})
-          with urllib.request.urlopen(req, timeout=30) as r:
-              data = json.load(r)
-          assets = [a for a in data.get("assets", [])
-                    if "linux" in a["name"].lower() and "x86_64" in a["name"]]
-          print(assets[0]["browser_download_url"] if assets else "")
+          try:
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/ProcursusTeam/ldid/releases/latest",
+                  headers={"User-Agent": "gha",
+                           "Authorization": "token ${{ secrets.GH_TOKEN }}"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = json.load(r)
+              assets = [a for a in data.get("assets", [])
+                        if "linux" in a["name"].lower() and "x86_64" in a["name"]]
+              print(assets[0]["browser_download_url"] if assets else "")
+          except Exception as e:
+              print("")
           PY
           )
           if [ -n "$ASSET" ]; then
-            curl -sL -o /tmp/ldid "$ASSET"
-            chmod +x /tmp/ldid
-            sudo mv /tmp/ldid /usr/local/bin/ldid
+            curl -sL -o /tmp/ldid "$ASSET" || true
+            chmod +x /tmp/ldid 2>/dev/null || true
+            sudo mv /tmp/ldid /usr/local/bin/ldid 2>/dev/null || true
           fi
-          echo "ldid: $(command -v ldid || echo ausente)"
+          echo "ldid: $(command -v ldid || echo ausente — IPA saira sem pseudo-assinatura)"
 
       - name: Download iOS SDK (xybp888/iOS-SDKs)
         run: |
@@ -48,20 +52,24 @@ jobs:
           ASSET=$(python3 - <<'PY'
           import json
           import urllib.request
-          req = urllib.request.Request(
-              "https://api.github.com/repos/xybp888/iOS-SDKs/releases?per_page=100",
-              headers={"User-Agent": "gha"})
-          with urllib.request.urlopen(req, timeout=60) as r:
-              rels = json.load(r)
-          assets = []
-          for rel in rels:
-              for a in rel.get("assets", []):
-                  if a["name"].startswith("iPhoneOS") and a["name"].endswith(".zip"):
-                      assets.append(a)
-          pref18 = [a for a in assets if a["name"].startswith("iPhoneOS18")]
-          pref17 = [a for a in assets if a["name"].startswith("iPhoneOS17")]
-          chosen = pref18[0] if pref18 else (pref17[0] if pref17 else (assets[0] if assets else None))
-          print(chosen["browser_download_url"] if chosen else "")
+          try:
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/xybp888/iOS-SDKs/releases?per_page=100",
+                  headers={"User-Agent": "gha",
+                           "Authorization": "token ${{ secrets.GH_TOKEN }}"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  rels = json.load(r)
+              assets = []
+              for rel in rels:
+                  for a in rel.get("assets", []):
+                      if a["name"].startswith("iPhoneOS") and a["name"].endswith(".zip"):
+                          assets.append(a)
+              pref18 = [a for a in assets if a["name"].startswith("iPhoneOS18")]
+              pref17 = [a for a in assets if a["name"].startswith("iPhoneOS17")]
+              chosen = pref18[0] if pref18 else (pref17[0] if pref17 else (assets[0] if assets else None))
+              print(chosen["browser_download_url"] if chosen else "")
+          except Exception as e:
+              print("")
           PY
           )
           if [ -z "$ASSET" ]; then echo "Nenhum SDK encontrado"; exit 1; fi
