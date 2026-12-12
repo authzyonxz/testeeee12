@@ -1,6 +1,7 @@
 /* External iOS — Español */
 "tab.home" = "Inicio";
 "tab.account" = "Cuenta";
+"home.slogan" = "Elige el juego y activa las funciones con un toque.";
 
 "game.ff" = "Free Fire";
 "game.max" = "Free Fire MAX";
