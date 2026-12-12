@@ -1,0 +1,57 @@
+/* External iOS — Português (Brasil) */
+"tab.home" = "Início";
+"tab.account" = "Conta";
+
+"game.ff" = "Free Fire";
+"game.max" = "Free Fire MAX";
+
+"func.hs_alto" = "HS Alto";
+"func.hs_pescoco" = "HS Pescoço + Antena";
+"func.hs_peito" = "HS Peito";
+
+"access.activate" = "Ativar Acesso";
+"access.title" = "Acesso";
+"access.ok" = "Acesso ativado com sucesso.";
+"access.failed" = "Não foi possível ativar o acesso. Tente novamente.";
+
+"alert.injected.title" = "Injetado com sucesso";
+"alert.injected.message" = "A função foi aplicada no jogo.";
+"alert.disabled.title" = "Desativado com sucesso";
+"alert.disabled.message" = "O arquivo original foi restaurado.";
+"alert.error.title" = "Erro";
+"button.close" = "Fechar";
+"button.save" = "Salvar";
+
+"account.device" = "Dispositivo";
+"account.battery" = "Bateria";
+"account.battery.unknown" = "Indisponível";
+"account.ios" = "Versão do iOS";
+"account.compatible" = "Compatibilidade";
+"account.compatible.yes" = "Compatível";
+"account.compatible.no" = "Incompatível";
+"account.access" = "Acesso";
+"account.key" = "Chave de acesso";
+"account.key.empty" = "Não definida — toque para adicionar";
+"account.key.hint" = "Digite sua chave de acesso.";
+"account.deviceid" = "ID do dispositivo";
+"account.about" = "Sobre";
+"account.credits" = "External iOS — Todos os direitos reservados · ruanwq";
+
+"error.INVALID_KEY" = "Chave de acesso inválida.";
+"error.KEY_EXPIRED" = "Chave de acesso expirada.";
+"error.DEVICE_LIMIT" = "Limite de dispositivos desta chave atingido.";
+"error.GAME_NOT_FOUND" = "Jogo não encontrado.";
+"error.FUNCTION_NOT_FOUND" = "Função não encontrada.";
+"error.FUNCTION_INACTIVE" = "Esta função não está ativada.";
+"error.UP_TO_DATE" = "Já está na versão mais recente.";
+"error.NETWORK" = "Erro de rede. Tente novamente.";
+"error.CHECKSUM_MISMATCH" = "O arquivo baixado está corrompido.";
+"error.FILE_NOT_FOUND_IN_CONTAINER" = "Arquivo não encontrado no container do jogo.";
+"error.BACKUP_FAILED" = "Não foi possível criar o backup.";
+"error.REPLACE_FAILED" = "Não foi possível substituir o arquivo.";
+"error.RESTORE_FAILED" = "Não foi possível restaurar o arquivo original.";
+"error.INCOMPATIBLE_IOS" = "Esta versão do iOS não é suportada.";
+"error.EXPLOIT_FAILED" = "Não foi possível obter acesso neste aparelho.";
+"error.ACCESS_GRANT_FAILED" = "Não foi possível acessar o container do jogo.";
+"error.APP_GROUP_MISSING" = "App Group ausente. Reassine o app com um App Group.";
+"error.PERMISSION_DENIED" = "Permissão negada.";
