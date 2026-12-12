@@ -18,7 +18,7 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make git curl xz-utils unzip zip python3
+          sudo apt-get install -y clang lld make git curl xz-utils unzip zip python3
 
       - name: Install ldid
         run: |
