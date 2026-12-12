@@ -30,7 +30,7 @@ echo "LINK"
 clang -target "$TARGET" -isysroot "$SDK" -fuse-ld=lld -o "$BUILD/$APP" "$BUILD"/obj/*.o \
   -F"$SDK/System/Library/Frameworks" \
   -framework UIKit -framework Foundation -framework CFNetwork \
-  -framework Security -framework IOSurface \
+  -framework Security -framework IOSurface -framework QuartzCore \
   -L"$SDK/usr/lib" -lz -lobjc -lc++ -lSystem
 
 echo "BUNDLE"
