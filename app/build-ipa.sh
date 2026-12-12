@@ -2,6 +2,7 @@
 # Build manual do app External iOS no Linux (sem o alvo "app" do Theos).
 # Uso: ./build-ipa.sh <dir-com-SDK-iPhoneOS>
 set -euo pipefail
+shopt -s nullglob
 
 SDK_DIR="${1:-$HOME/theos/sdks}"
 SDK=$(ls -d "$SDK_DIR"/iPhoneOS*.sdk 2>/dev/null | head -1 || true)
