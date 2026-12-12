@@ -18,7 +18,7 @@ jobs:
       - name: Install build deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make perl git curl xz-utils
+          sudo apt-get install -y clang make perl git curl xz-utils unzip zip
 
       - name: Install ldid (signing helper)
         run: |
@@ -47,38 +47,37 @@ jobs:
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
 
-      - name: Download iOS SDK (theos/sdks)
+      - name: Download iOS SDK (xybp888/iOS-SDKs, com private frameworks)
         run: |
           mkdir -p "$GITHUB_WORKSPACE/theos/sdks"
           ASSET=$(python3 - <<'PY'
           import json
           import urllib.request
           req = urllib.request.Request(
-              "https://api.github.com/repos/theos/sdks/releases",
+              "https://api.github.com/repos/xybp888/iOS-SDKs/releases?per_page=100",
               headers={"User-Agent": "gha"})
           with urllib.request.urlopen(req, timeout=60) as r:
               rels = json.load(r)
           assets = []
           for rel in rels:
-              assets.extend(rel.get("assets", []))
-          preferred = [a for a in assets
-                       if a["name"].startswith(("iPhoneOS17", "iPhoneOS18"))
-                       and a["name"].endswith(".tar.xz")]
-          sdk = preferred[0] if preferred else next(
-              (a for a in assets
-               if a["name"].startswith("iPhoneOS") and a["name"].endswith(".tar.xz")),
-              None)
-          print(sdk["browser_download_url"] if sdk else "")
+              for a in rel.get("assets", []):
+                  if a["name"].startswith("iPhoneOS") and a["name"].endswith(".zip"):
+                      assets.append(a)
+          pref18 = [a for a in assets if a["name"].startswith("iPhoneOS18")]
+          pref17 = [a for a in assets if a["name"].startswith("iPhoneOS17")]
+          chosen = pref18[0] if pref18 else (pref17[0] if pref17 else (assets[0] if assets else None))
+          print(chosen["browser_download_url"] if chosen else "")
           PY
           )
           if [ -z "$ASSET" ]; then
-            echo "Nenhum SDK encontrado nas releases do theos/sdks"
+            echo "Nenhum SDK encontrado"
             exit 1
           fi
           echo "SDK: $ASSET"
-          curl -sL -o /tmp/sdk.tar.xz "$ASSET"
-          tar -xJf /tmp/sdk.tar.xz -C "$GITHUB_WORKSPACE/theos/sdks"
+          curl -sL -o /tmp/sdk.zip "$ASSET"
+          unzip -q /tmp/sdk.zip -d "$GITHUB_WORKSPACE/theos/sdks"
           ls -1 "$GITHUB_WORKSPACE/theos/sdks"
+          ls -d "$GITHUB_WORKSPACE/theos/sdks"/iPhoneOS*.sdk/System/Library/PrivateFrameworks | head -1
 
       - name: Build app (make package to IPA)
         working-directory: app
