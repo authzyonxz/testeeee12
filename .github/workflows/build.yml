@@ -8,26 +8,43 @@ permissions:
   contents: read
 
 jobs:
-  build-theos-app:
-    name: Build Theos app (IPA)
-    runs-on: macos-13
+  build-app:
+    name: Build app (IPA, ubuntu)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build deps (ldid)
+      - name: Install deps
         run: |
-          brew install ldid || true
+          sudo apt-get update
+          sudo apt-get install -y clang make git curl xz-utils unzip zip python3
+
+      - name: Install ldid
+        run: |
+          ASSET=$(python3 - <<'PY'
+          import json
+          import urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ProcursusTeam/ldid/releases/latest",
+              headers={"User-Agent": "gha"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              data = json.load(r)
+          assets = [a for a in data.get("assets", [])
+                    if "linux" in a["name"].lower() and "x86_64" in a["name"]]
+          print(assets[0]["browser_download_url"] if assets else "")
+          PY
+          )
+          if [ -n "$ASSET" ]; then
+            curl -sL -o /tmp/ldid "$ASSET"
+            chmod +x /tmp/ldid
+            sudo mv /tmp/ldid /usr/local/bin/ldid
+          fi
           echo "ldid: $(command -v ldid || echo ausente)"
 
-      - name: Install Theos
+      - name: Download iOS SDK (xybp888/iOS-SDKs)
         run: |
-          git clone --recursive --depth 1 https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
-          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
-
-      - name: Download iOS SDK (xybp888/iOS-SDKs, com private frameworks)
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/theos/sdks"
+          mkdir -p "$HOME/sdks"
           ASSET=$(python3 - <<'PY'
           import json
           import urllib.request
@@ -47,28 +64,24 @@ jobs:
           print(chosen["browser_download_url"] if chosen else "")
           PY
           )
-          if [ -z "$ASSET" ]; then
-            echo "Nenhum SDK encontrado"
-            exit 1
-          fi
+          if [ -z "$ASSET" ]; then echo "Nenhum SDK encontrado"; exit 1; fi
           echo "SDK: $ASSET"
           curl -sL -o /tmp/sdk.zip "$ASSET"
-          unzip -q /tmp/sdk.zip -d "$GITHUB_WORKSPACE/theos/sdks"
-          ls -1 "$GITHUB_WORKSPACE/theos/sdks"
-          ls -d "$GITHUB_WORKSPACE/theos/sdks"/iPhoneOS*.sdk/System/Library/PrivateFrameworks | head -1
+          unzip -q /tmp/sdk.zip -d "$HOME/sdks"
+          ls -1 "$HOME/sdks"
 
-      - name: Build app (make package to IPA)
+      - name: Build app (manual, clang + SDK)
         working-directory: app
         run: |
-          make package FINALPACKAGE=1
-          ls -la packages || true
+          chmod +x build-ipa.sh
+          ./build-ipa.sh "$HOME/sdks"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ExternaliOS-unsigned
-          path: app/packages/*.ipa
-          if-no-files-found: warn
+          name: ExternaliOS-ipa
+          path: app/build-ipa/*.ipa
+          if-no-files-found: error
 
   test-backend:
     name: Test backend (API)
