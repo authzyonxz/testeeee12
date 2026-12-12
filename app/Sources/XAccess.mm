@@ -142,7 +142,7 @@ int xaccess_kernel_setup(void) {
     if (!bundleId.length) {
         return nil;
     }
-    if (MCBridgeAvailable()) {
+    if (MCMBridgeAvailable()) {
         NSString *error = nil;
         NSString *path = MCMContainerPathForIdentifier(4 /* kMCMAppDataContainer */,
                                                        bundleId, NO, &error);
