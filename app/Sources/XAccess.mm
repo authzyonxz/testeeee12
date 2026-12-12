@@ -1,10 +1,12 @@
 #import "XAccess.h"
+extern "C" {
 #import "access/bad_query.h"
 #import "access/worse_query.h"
 #import "access/mcm_bridge.h"
 #import "access/kexploit_opa334.h"
 #import "access/sandbox_escape.h"
 #import "access/kutils.h"
+}
 #import <UIKit/UIKit.h>
 
 // Cadeia kernel REAL do 3106 (runKernelChain em KernelExploit.swift):
