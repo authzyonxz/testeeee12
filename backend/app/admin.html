@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>External iOS — Painel</title>
+<style>
+  :root {
+    --bg: #0B0D12; --card: #151923; --accent: #7C5CFF;
+    --text: #E8EAF0; --muted: #8A90A6; --border: #232838;
+    --ok: #34C759; --bad: #FF453A; --warn: #FFD60A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px;
+  }
+  h1 { font-size: 22px; font-weight: 700; }
+  h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px;
+       text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  input, select {
+    display: block; width: 100%; margin-top: 6px; padding: 10px 12px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input[type="file"] { padding: 8px; }
+  button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+    padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.12); }
+  button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  button.on  { background: var(--ok); }
+  button.off { background: var(--bad); }
+  .row { display: flex; gap: 12px; }
+  .row > * { flex: 1; }
+  .msg { margin-top: 12px; font-size: 13px; white-space: pre-wrap; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--bad); }
+  .hidden { display: none !important; }
+
+  header { display: flex; align-items: center; justify-content: space-between;
+           margin-bottom: 18px; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.on { background: rgba(52,199,89,.15); color: var(--ok); }
+  .badge.off { background: rgba(138,144,166,.15); color: var(--muted); }
+  .badge.new { background: rgba(255,214,10,.12); color: var(--warn); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px;
+       border-bottom: 1px solid var(--border); }
+  td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  td.mono, .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; }
+  .sha { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .login-card { max-width: 380px; margin: 12vh auto 0; text-align: center; }
+  .login-card form { text-align: left; margin-top: 18px; }
+  .login-card button { width: 100%; margin-top: 6px; }
+  .logo { color: var(--accent); }
+  footer { text-align: center; margin-top: 24px; }
+  @media (max-width: 640px) { .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="login-view" class="card login-card">
+    <h1 class="logo">External iOS</h1>
+    <p class="muted" style="margin-top:6px">Painel de publicação — © ruanwq</p>
+    <form id="login-form">
+      <label>Usuário
+        <input id="login-user" autocomplete="username" required>
+      </label>
+      <label>Senha
+        <input id="login-pass" type="password" autocomplete="current-password" required>
+      </label>
+      <div id="login-msg" class="msg"></div>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <!-- PAINEL -->
+  <div id="main-view" class="hidden">
+    <header>
+      <div>
+        <h1>External iOS <span class="muted" style="font-weight:400">· Painel</span></h1>
+        <p class="muted" id="whoami"></p>
+      </div>
+      <button class="ghost" id="logout">Sair</button>
+    </header>
+
+    <section class="card">
+      <h2>Publicar função</h2>
+      <form id="publish-form">
+        <div class="row">
+          <label>Jogo
+            <select id="p-game">
+              <option value="ff">Free Fire</option>
+              <option value="max">Free Fire MAX</option>
+            </select>
+          </label>
+          <label>Função
+            <select id="p-code"></select>
+          </label>
+        </div>
+        <div class="row">
+          <label>target_filename (caminho completo no container)
+            <input id="p-target" placeholder="ex.: assets/script.hs" required>
+          </label>
+          <label>Versão <span class="muted">(vazio = auto: atual + 1)</span>
+            <input id="p-version" type="number" min="1" placeholder="auto">
+          </label>
+        </div>
+        <label>Arquivo do pacote
+          <input id="p-file" type="file" required>
+        </label>
+        <button type="submit">Publicar</button>
+        <div id="publish-msg" class="msg"></div>
+        <p class="muted" style="margin-top:10px">
+          Publicar atualiza a função e a deixa <b>INATIVA</b> até você ativá-la abaixo.
+        </p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Funções</h2>
+      <table id="functions-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Jogo</th><th>Nome (pt)</th><th>Versão</th>
+            <th>SHA-256</th><th>Status</th><th>Atualizada</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="list-msg" class="msg"></div>
+    </section>
+
+    <footer class="muted">External iOS — All rights reserved · ruanwq</footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+const GAME_NAMES = { ff: "Free Fire", max: "Free Fire MAX" };
+const FUNCS = [
+  { id: "ff:hs_alto",      name: "HS Alto" },
+  { id: "ff:hs_pescoco",   name: "HS Pescoço + Antena" },
+  { id: "ff:hs_peito",     name: "HS Peito" },
+  { id: "max:hs_alto",     name: "HS Alto" },
+  { id: "max:hs_pescoco",  name: "HS Pescoço + Antena" },
+  { id: "max:hs_peito",    name: "HS Peito" },
+];
+
+const $ = (sel) => document.querySelector(sel);
+const loginView = $("#login-view"), mainView = $("#main-view");
+
+function showLogin() { loginView.classList.remove("hidden"); mainView.classList.add("hidden"); }
+function showMain()  { loginView.classList.add("hidden"); mainView.classList.remove("hidden"); }
+
+function fillCodes(game) {
+  const sel = $("#p-code");
+  sel.innerHTML = "";
+  FUNCS.filter((f) => f.id.startsWith(game + ":"))
+       .forEach((f) => {
+         const o = document.createElement("option");
+         o.value = f.id; o.textContent = f.id + " — " + f.name;
+         sel.appendChild(o);
+       });
+}
+
+async function api(path, opts = {}) {
+  const resp = await fetch(path, opts);
+  let body = null;
+  try { body = await resp.json(); } catch (_) { /* resposta sem JSON */ }
+  return { status: resp.status, body };
+}
+
+function errText(body) {
+  if (body && body.error) return body.error.code + ": " + body.error.message;
+  return "Erro desconhecido";
+}
+
+/* ---------------- login ---------------- */
+$("#login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#login-msg");
+  msg.className = "msg"; msg.textContent = "Entrando…";
+  const { status, body } = await api("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: $("#login-user").value, password: $("#login-pass").value }),
+  });
+  if (status === 200) { showMain(); boot(); }
+  else { msg.className = "msg err"; msg.textContent = errText(body); }
+});
+
+$("#logout").addEventListener("click", async () => {
+  await api("/api/admin/logout", { method: "POST" });
+  showLogin();
+});
+
+/* ---------------- publicar ---------------- */
+$("#p-game").addEventListener("change", () => fillCodes($("#p-game").value));
+
+$("#publish-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#publish-msg");
+  msg.className = "msg"; msg.textContent = "Publicando…";
+  const fd = new FormData();
+  fd.append("game", $("#p-game").value);
+  fd.append("code", $("#p-code").value);
+  fd.append("target_filename", $("#p-target").value);
+  if ($("#p-version").value) fd.append("version", $("#p-version").value);
+  fd.append("file", $("#p-file").files[0]);
+  const { status, body } = await api("/api/admin/functions/publish", {
+    method: "POST", body: fd,
+  });
+  if (status === 200) {
+    msg.className = "msg ok";
+    msg.textContent = "✓ " + body.function.id + " v" + body.function.current_version +
+      " — sha256 " + body.function.sha256.slice(0, 16) + "… (INATIVA até ativar)";
+    $("#p-version").value = "";
+    $("#p-file").value = "";
+    loadFunctions();
+  } else {
+    msg.className = "msg err"; msg.textContent = errText(body);
+  }
+});
+
+/* ---------------- lista / toggle ---------------- */
+async function toggle(id, active) {
+  const { status, body } = await api(
+    "/api/admin/functions/" + encodeURIComponent(id) + (active ? "/activate" : "/deactivate"),
+    { method: "POST" });
+  if (status !== 200) {
+    const msg = $("#list-msg");
+    msg.className = "msg err"; msg.textContent = errText(body);
+    return;
+  }
+  loadFunctions();
+}
+
+async function loadFunctions() {
+  const { status, body } = await api("/api/admin/functions");
+  if (status !== 200) { showLogin(); return; }
+  const tbody = $("#functions-table").querySelector("tbody");
+  tbody.innerHTML = "";
+  for (const f of body.functions) {
+    const tr = document.createElement("tr");
+    const version = f.current_version != null ? "v" + f.current_version : "—";
+    const updated = f.updated_at ? f.updated_at.replace("T", " ").slice(0, 16) : "—";
+    let badge, action;
+    if (!f.published) {
+      badge = '<span class="badge new">Nunca publicada</span>';
+      action = "—";
+    } else if (f.active) {
+      badge = '<span class="badge on">ATIVA</span>';
+      action = '<button class="off" onclick="toggle(\'' + f.id + '\', false)">Desativar</button>';
+    } else {
+      badge = '<span class="badge off">Inativa</span>';
+      action = '<button class="on" onclick="toggle(\'' + f.id + '\', true)">Ativar</button>';
+    }
+    tr.innerHTML =
+      '<td class="mono">' + f.id + '</td>' +
+      '<td>' + (GAME_NAMES[f.game] || f.game) + '</td>' +
+      '<td>' + f.name_pt + '</td>' +
+      '<td class="mono">' + version + '</td>' +
+      '<td class="mono sha" title="' + (f.sha256 || "") + '">' + (f.sha256 || "—") + '</td>' +
+      '<td>' + badge + '</td>' +
+      '<td class="mono">' + updated + '</td>' +
+      '<td>' + action + '</td>';
+    tbody.appendChild(tr);
+  }
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  const { status, body } = await api("/api/admin/session");
+  if (status === 200 && body.authenticated) {
+    $("#whoami").textContent = "Logado como " + body.username +
+      " · funções publicadas ficam inativas até ativação";
+    showMain();
+    loadFunctions();
+  } else {
+    showLogin();
+  }
+}
+
+fillCodes("ff");
+boot();
+</script>
+</body>
+</html>
