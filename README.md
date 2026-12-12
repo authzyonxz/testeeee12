@@ -1,41 +1,43 @@
 # External iOS — © ruanwq (All rights reserved)
 
-Aplicativo iOS compilável em **Theos** (Objective-C/C++, sem jailbreak) com
-sistema de injeção por substituição de arquivo nos containers de **Free Fire**
-(`com.dts.freefireth`) e **Free Fire MAX** (`com.dts.freefiremax`), usando a
-camada de acesso herdada do 3106 (kernel / bad_query / worse_query).
+App UIKit (arm64, iOS 14+) com **camada de acesso herdada do 3106** (sem
+jailbreak): kernel (17.0–18.7.1) · bad_query (26.0–26.6.1) · worse_query
+(26.7–27.2.1 + 27.3 experimental, exige App Group).
 
-## Estrutura
+- **Início**: alterna Free Fire / Free Fire MAX → funções publicadas pelo painel
+  (HS alto, HS pescoço + antena, HS peito, bala mágica) → ativa/desativa com
+  switch nativo. O app resolve o container do jogo automaticamente
+  (`com.dts.freefireth` / `com.dts.freefiremax`) pela camada de acesso; o
+  seletor de pasta continua como fallback.
+- **Aplicação**: baixa do catálogo → valida SHA-256 → busca o arquivo pelo nome
+  completo dentro do container → backup com journal → substitui. Desativar
+  restaura o original.
+- **Conta**: bateria, iOS, build, compatibilidade (matriz 17–27) e **Acesso**
+  (kernel: toque para ativar; bad_query/worse_query: automático).
 
-| Pasta | Conteúdo |
-|---|---|
-| `app/` | Projeto Theos completo (Makefile, Sources ObjC++, camada 3106 vendored, localizações pt-BR/en/es) |
-| `backend/` | Site de publicação das funções (FastAPI + painel admin + API) |
-| `design/` | DESIGN.md, mockups, paleta e chaves de localização |
-| `docs/` | SPEC v1.1 (arquitetura completa) |
-| `qa/` | Suite de validação (31 checagens) e relatórios |
+## Build (CI ou local)
 
-## Build (GitHub Actions)
+GitHub Actions: `.github/workflows/build.yml` compila o IPA sem assinatura
+(clang + SDK iPhoneOS 18.6 + lld) e roda os testes do backend.
 
-O workflow `.github/workflows/build.yml` compila o app Theos (IPA sem
-assinatura) e roda os testes do backend automaticamente. Também é possível
-compilar localmente (macOS/Linux + Theos + SDK iOS):
+Local com Theos (macOS/Linux + SDK):
 
-```bash
-cd app
-make package FINALPACKAGE=1
+```sh
+make clean package FINALPACKAGE=1
 ```
 
-Assinatura: AltStore/SideStore/Sideloadly. **iOS 26.7+/27 exige App Group**
-(`group.com.ruanwq.externalios`) na assinatura — edite `app/entitlements.plist`
+Antes de compilar, defina `EXCatalogBaseURL` em `app/BuildConfig.h` (origem
+HTTPS do painel). Assinatura: AltStore/SideStore/Sideloadly. **iOS 26.7+/27
+exige App Group** (`group.com.ruanwq.externalios`) — edite `entitlements.plist`
 com seu TEAM ID.
 
-## Funções (IDs internos únicos)
+## Painel (server/)
 
-`ff:hs_alto` · `ff:hs_pescoco` · `ff:hs_peito` · `max:hs_alto` · `max:hs_pescoco` · `max:hs_peito`
+```sh
+EXTERNAL_IOS_ADMIN_TOKEN=seu-token python3 server/server.py
+```
 
-Fluxo: publica o arquivo no painel → ativa com toggle → o cliente liga o switch
-no app → baixa → valida SHA-256 → busca pelo nome completo no container →
-backup do original → substitui. Desativar restaura o original.
+Publicação: `POST /api/publish?game=ff|ffmax&version=...&feature=high|neck|chest|magic&filename=...`
+com header `Authorization: Bearer seu-token` e o arquivo no corpo.
 
 External iOS — All rights reserved · ruanwq
