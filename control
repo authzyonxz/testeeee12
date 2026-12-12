@@ -1,0 +1,8 @@
+Package: com.ruanwq.externalios
+Name: External iOS
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Versioned file catalog and reversible file replacement for selected directories.
+Maintainer: ruanwq
+Author: ruanwq
+Section: Applications
