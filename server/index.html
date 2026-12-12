@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>External iOS</title><link rel="stylesheet" href="/panel.css"><script src="/panel.js" defer></script></head>
+<body><header><div class="brand"><span aria-hidden="true">E</span>External iOS</div><select id="language" aria-label="Idioma / Language"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></header>
+<main><h1 data-i="title"></h1><div class="grid"><section><h2 data-i="publish"></h2><form id="publish">
+<label><span data-i="game"></span><select name="game"><option value="ff">Free Fire</option><option value="ffmax">Free Fire MAX</option></select></label>
+<label><span data-i="version"></span><input name="version" required pattern="[A-Za-z0-9][A-Za-z0-9._+\-]{0,63}" placeholder="1.120.1" maxlength="64"></label>
+<label><span data-i="feature"></span><select name="feature"><option value="high" data-i="high"></option><option value="neck" data-i="neck"></option><option value="chest" data-i="chest"></option><option value="magic" data-i="magic"></option></select></label>
+<label><span data-i="file"></span><input type="file" name="file" required></label>
+<label><span data-i="key"></span><input type="password" name="token" autocomplete="off" minlength="24" required></label><button data-i="publish"></button><output id="status" role="status"></output></form></section>
+<section><h2 data-i="catalog"></h2><ul id="releases"></ul><p id="empty"></p></section></div></main><footer>© ruanwq. All rights reserved.</footer></body></html>
