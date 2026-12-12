@@ -10,36 +10,14 @@ permissions:
 jobs:
   build-theos-app:
     name: Build Theos app (IPA)
-    runs-on: ubuntu-latest
+    runs-on: macos-14
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build deps
+      - name: Install build deps (ldid)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang make perl git curl xz-utils unzip zip
-
-      - name: Install ldid (signing helper)
-        run: |
-          ASSET=$(python3 - <<'PY'
-          import json
-          import urllib.request
-          req = urllib.request.Request(
-              "https://api.github.com/repos/ProcursusTeam/ldid/releases/latest",
-              headers={"User-Agent": "gha"})
-          with urllib.request.urlopen(req, timeout=30) as r:
-              data = json.load(r)
-          assets = [a for a in data.get("assets", [])
-                    if "linux" in a["name"].lower() and "x86_64" in a["name"]]
-          print(assets[0]["browser_download_url"] if assets else "")
-          PY
-          )
-          if [ -n "$ASSET" ]; then
-            curl -sL -o /tmp/ldid "$ASSET"
-            chmod +x /tmp/ldid
-            sudo mv /tmp/ldid /usr/local/bin/ldid
-          fi
+          brew install ldid || true
           echo "ldid: $(command -v ldid || echo ausente)"
 
       - name: Install Theos
