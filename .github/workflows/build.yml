@@ -22,14 +22,25 @@ jobs:
 
       - name: Install ldid (signing helper)
         run: |
-          ASSET=$(curl -s https://api.github.com/repos/ProcursusTeam/ldid/releases/latest | \
-            python3 -c "import sys,json; r=json.load(sys.stdin); a=[x['browser_download_url'] for x in r.get('assets',[]) if 'linux' in x['name'].lower() and 'x86_64' in x['name']]; print(a[0] if a else '')")
+          ASSET=$(python3 - <<'PY'
+          import json
+          import urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ProcursusTeam/ldid/releases/latest",
+              headers={"User-Agent": "gha"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              data = json.load(r)
+          assets = [a for a in data.get("assets", [])
+                    if "linux" in a["name"].lower() and "x86_64" in a["name"]]
+          print(assets[0]["browser_download_url"] if assets else "")
+          PY
+          )
           if [ -n "$ASSET" ]; then
             curl -sL -o /tmp/ldid "$ASSET"
             chmod +x /tmp/ldid
             sudo mv /tmp/ldid /usr/local/bin/ldid
           fi
-          ldid 2>&1 | head -1 || true
+          echo "ldid: $(command -v ldid || echo ausente)"
 
       - name: Install Theos
         run: |
@@ -39,27 +50,41 @@ jobs:
       - name: Download iOS SDK (theos/sdks)
         run: |
           mkdir -p "$GITHUB_WORKSPACE/theos/sdks"
-          ASSET=$(curl -s https://api.github.com/repos/theos/sdks/releases | python3 -c "
-import sys, json
-rels = json.load(sys.stdin)
-assets = []
-for r in rels:
-    assets.extend(r.get('assets', []))
-preferred = [a for a in assets if a['name'].startswith(('iPhoneOS17', 'iPhoneOS18')) and a['name'].endswith('.tar.xz')]
-sdk = preferred[0] if preferred else next((a for a in assets if a['name'].startswith('iPhoneOS') and a['name'].endswith('.tar.xz')), None)
-print(sdk['browser_download_url'] if sdk else '')
-")
-          if [ -z "$ASSET" ]; then echo "Nenhum SDK encontrado nas releases do theos/sdks"; exit 1; fi
+          ASSET=$(python3 - <<'PY'
+          import json
+          import urllib.request
+          req = urllib.request.Request(
+              "https://api.github.com/repos/theos/sdks/releases",
+              headers={"User-Agent": "gha"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              rels = json.load(r)
+          assets = []
+          for rel in rels:
+              assets.extend(rel.get("assets", []))
+          preferred = [a for a in assets
+                       if a["name"].startswith(("iPhoneOS17", "iPhoneOS18"))
+                       and a["name"].endswith(".tar.xz")]
+          sdk = preferred[0] if preferred else next(
+              (a for a in assets
+               if a["name"].startswith("iPhoneOS") and a["name"].endswith(".tar.xz")),
+              None)
+          print(sdk["browser_download_url"] if sdk else "")
+          PY
+          )
+          if [ -z "$ASSET" ]; then
+            echo "Nenhum SDK encontrado nas releases do theos/sdks"
+            exit 1
+          fi
           echo "SDK: $ASSET"
           curl -sL -o /tmp/sdk.tar.xz "$ASSET"
           tar -xJf /tmp/sdk.tar.xz -C "$GITHUB_WORKSPACE/theos/sdks"
           ls -1 "$GITHUB_WORKSPACE/theos/sdks"
 
-      - name: Build app (make package → IPA)
+      - name: Build app (make package to IPA)
         working-directory: app
         run: |
           make package FINALPACKAGE=1
-          ls -la packages/ || true
+          ls -la packages || true
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
