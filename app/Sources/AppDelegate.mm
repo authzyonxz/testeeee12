@@ -2,18 +2,15 @@
 #import "HomeViewController.h"
 #import "AccountViewController.h"
 #import "XAccess.h"
+#import "XTheme.h"
 
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    [XTheme applyAppearance];
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-    if (@available(iOS 13.0, *)) {
-        self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    }
-    self.window.backgroundColor = [UIColor colorWithRed:0x0B / 255.0
-                                                  green:0x0D / 255.0
-                                                   blue:0x12 / 255.0 alpha:1.0];
+    self.window.backgroundColor = [XTheme background];
 
     HomeViewController *home = [[HomeViewController alloc] init];
     AccountViewController *account = [[AccountViewController alloc] init];
@@ -36,9 +33,6 @@
 
     UITabBarController *tabs = [[UITabBarController alloc] init];
     tabs.viewControllers = @[ homeNav, accountNav ];
-    if (@available(iOS 13.0, *)) {
-        tabs.tabBar.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    }
 
     self.window.rootViewController = tabs;
     [self.window makeKeyAndVisible];
