@@ -1,6 +1,7 @@
 #import "AccountViewController.h"
 #import "XAccess.h"
 #import "XInjectionService.h"
+#import "XTheme.h"
 #import <sys/sysctl.h>
 
 static NSString *OSBuildString(void) {
@@ -16,37 +17,126 @@ static NSString *OSBuildString(void) {
     return @"";
 }
 
+static UIColor *HexAccentLight(void) {
+    return [UIColor colorWithRed:0x8A / 255.0 green:0x6B / 255.0 blue:0xFF / 255.0 alpha:1.0];
+}
+
+@interface AccountViewController ()
+@property (nonatomic, strong) UILabel *batteryLabel;
+@end
+
 @implementation AccountViewController
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = NSLocalizedString(@"tab.account", nil);
+    self.navigationController.navigationBar.prefersLargeTitles = YES;
+    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     [UIDevice currentDevice].batteryMonitoringEnabled = YES;
-    self.tableView.backgroundColor = [UIColor colorWithRed:0x0B / 255.0
-                                                     green:0x0D / 255.0
-                                                      blue:0x12 / 255.0 alpha:1.0];
+
+    self.view.backgroundColor = [XTheme background];
+    self.tableView.backgroundColor = [XTheme background];
+    self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    self.tableView.contentInset = UIEdgeInsetsMake(8, 0, 16, 0);
+    self.tableView.tableHeaderView = [self buildDeviceHeader];
+}
+
+- (UIView *)buildDeviceHeader {
+    CGFloat width = self.view.bounds.size.width;
+    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 172)];
+
+    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(16, 8, width - 32, 156)];
+    card.layer.cornerRadius = 20;
+    card.layer.cornerCurve = kCACornerCurveContinuous;
+    card.clipsToBounds = YES;
+    [card.layer addSublayer:[XTheme gradientFrom:[XTheme accent]
+                                             to:HexAccentLight()
+                                          frame:card.bounds]];
+    [wrap addSubview:card];
+
+    UIImageView *icon = [[UIImageView alloc] initWithFrame:CGRectMake(18, 18, 30, 30)];
+    if (@available(iOS 13.0, *)) {
+        icon.image = [UIImage systemImageNamed:@"iphone"];
+    }
+    icon.tintColor = [UIColor whiteColor];
+    icon.contentMode = UIViewContentModeScaleAspectFit;
+    [card addSubview:icon];
+
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(56, 18, width - 90, 22)];
+    title.text = @"iOS";
+    title.font = [UIFont systemFontOfSize:19 weight:UIFontWeightBold];
+    title.textColor = [UIColor whiteColor];
+    [card addSubview:title];
+
+    UILabel *version = [[UILabel alloc] initWithFrame:CGRectMake(56, 42, width - 90, 16)];
+    version.text = [NSString stringWithFormat:@"%@ (%@)",
+        [UIDevice currentDevice].systemVersion, OSBuildString()];
+    version.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+    version.textColor = [UIColor colorWithWhite:1.0 alpha:0.85];
+    [card addSubview:version];
+
+    // bateria
+    UILabel *batteryTitle = [[UILabel alloc] initWithFrame:CGRectMake(18, 74, 120, 16)];
+    batteryTitle.text = NSLocalizedString(@"account.battery", nil);
+    batteryTitle.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
+    batteryTitle.textColor = [UIColor colorWithWhite:1.0 alpha:0.85];
+    [card addSubview:batteryTitle];
+
+    float level = [UIDevice currentDevice].batteryLevel;
+    UILabel *batteryValue = [[UILabel alloc] initWithFrame:CGRectMake(width - 120, 74, 88, 16)];
+    batteryValue.textAlignment = NSTextAlignmentRight;
+    batteryValue.text = level < 0
+        ? NSLocalizedString(@"account.battery.unknown", nil)
+        : [NSString stringWithFormat:@"%.0f%%", level * 100.0f];
+    batteryValue.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
+    batteryValue.textColor = [UIColor whiteColor];
+    [card addSubview:batteryValue];
+
+    UIProgressView *bar = [[UIProgressView alloc]
+        initWithFrame:CGRectMake(18, 96, width - 68, 4)];
+    bar.progressTintColor = [UIColor whiteColor];
+    bar.trackTintColor = [UIColor colorWithWhite:1.0 alpha:0.25];
+    bar.progress = level < 0 ? 0 : level;
+    [card addSubview:bar];
+
+    // compatibilidade
+    BOOL compatible = [XAccess isIOSCompatible];
+    UILabel *pill = [[UILabel alloc] initWithFrame:CGRectMake(18, 116, 150, 26)];
+    pill.text = NSLocalizedString(
+        compatible ? @"account.compatible.yes" : @"account.compatible.no", nil);
+    pill.font = [UIFont systemFontOfSize:12 weight:UIFontWeightBold];
+    pill.textColor = [UIColor whiteColor];
+    pill.textAlignment = NSTextAlignmentCenter;
+    pill.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.25];
+    pill.layer.cornerRadius = 13;
+    pill.clipsToBounds = YES;
+    [card addSubview:pill];
+
+    return wrap;
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return 3;
+    return 2;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    switch (section) {
-        case 0: return 3; // bateria / iOS / compatibilidade
-        case 1: return 2; // key de acesso / dispositivo
-        case 2: return 1; // créditos
-    }
-    return 0;
+    return section == 0 ? 2 : 1;
 }
 
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    switch (section) {
-        case 0: return NSLocalizedString(@"account.device", nil);
-        case 1: return NSLocalizedString(@"account.access", nil);
-        case 2: return NSLocalizedString(@"account.about", nil);
-    }
-    return @"";
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
+    UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(18, 10, 300, 20)];
+    label.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
+    label.textColor = [XTheme textSecondary];
+    label.text = section == 0
+        ? NSLocalizedString(@"account.access", nil)
+        : NSLocalizedString(@"account.about", nil);
+    UIView *wrap = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 34)];
+    [wrap addSubview:label];
+    return wrap;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    return 34;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView
@@ -56,40 +146,26 @@ static NSString *OSBuildString(void) {
     if (!cell) {
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1
                                       reuseIdentifier:cellId];
-        cell.backgroundColor = [UIColor colorWithRed:0x15 / 255.0
-                                               green:0x19 / 255.0
-                                                blue:0x23 / 255.0 alpha:1.0];
-        cell.textLabel.textColor = [UIColor whiteColor];
-        cell.detailTextLabel.textColor = [UIColor lightGrayColor];
+        cell.backgroundColor = [XTheme card];
+        cell.textLabel.textColor = [XTheme textPrimary];
+        cell.textLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
+        cell.detailTextLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
+        cell.detailTextLabel.textColor = [XTheme textSecondary];
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
     }
     cell.accessoryView = nil;
-    cell.selectionStyle = UITableViewCellSelectionStyleNone;
 
     if (indexPath.section == 0) {
-        if (indexPath.row == 0) {
-            cell.textLabel.text = NSLocalizedString(@"account.battery", nil);
-            float level = [UIDevice currentDevice].batteryLevel;
-            cell.detailTextLabel.text = level < 0
-                ? NSLocalizedString(@"account.battery.unknown", nil)
-                : [NSString stringWithFormat:@"%.0f%%", level * 100.0f];
-        } else if (indexPath.row == 1) {
-            cell.textLabel.text = NSLocalizedString(@"account.ios", nil);
-            cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ (%@)",
-                [UIDevice currentDevice].systemVersion, OSBuildString()];
-        } else {
-            cell.textLabel.text = NSLocalizedString(@"account.compatible", nil);
-            BOOL compatible = [XAccess isIOSCompatible];
-            cell.detailTextLabel.text = NSLocalizedString(
-                compatible ? @"account.compatible.yes" : @"account.compatible.no", nil);
-            cell.detailTextLabel.textColor = compatible
-                ? [UIColor colorWithRed:0x31 / 255.0 green:0xC4 / 255.0 blue:0x8D / 255.0 alpha:1.0]
-                : [UIColor colorWithRed:0xE2 / 255.0 green:0x4C / 255.0 blue:0x4C / 255.0 alpha:1.0];
-        }
-    } else if (indexPath.section == 1) {
         if (indexPath.row == 0) {
             cell.textLabel.text = NSLocalizedString(@"account.key", nil);
             cell.detailTextLabel.text = [XInjectionService shared].accessKey
                 ?: NSLocalizedString(@"account.key.empty", nil);
+            cell.detailTextLabel.textColor = [XInjectionService shared].accessKey
+                ? [XTheme accent] : [XTheme textSecondary];
+            cell.accessoryView = [[UIImageView alloc] initWithImage:
+                [UIImage systemImageNamed:@"chevron.right"]];
+            cell.accessoryView.tintColor = [XTheme textSecondary];
+            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
         } else {
             cell.textLabel.text = NSLocalizedString(@"account.deviceid", nil);
             cell.detailTextLabel.text = [XInjectionService shared].deviceId;
@@ -97,13 +173,14 @@ static NSString *OSBuildString(void) {
     } else {
         cell.textLabel.text = @"External iOS";
         cell.detailTextLabel.text = NSLocalizedString(@"account.credits", nil);
-        cell.textLabel.textAlignment = NSTextAlignmentCenter;
+        cell.detailTextLabel.textColor = [XTheme textSecondary];
     }
     return cell;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
-    if (indexPath.section == 1 && indexPath.row == 0) {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.section == 0 && indexPath.row == 0) {
         UIAlertController *alert = [UIAlertController
             alertControllerWithTitle:NSLocalizedString(@"account.key", nil)
                              message:NSLocalizedString(@"account.key.hint", nil)
