@@ -1,0 +1,57 @@
+/* External iOS — English */
+"tab.home" = "Home";
+"tab.account" = "Account";
+
+"game.ff" = "Free Fire";
+"game.max" = "Free Fire MAX";
+
+"func.hs_alto" = "HS High";
+"func.hs_pescoco" = "HS Neck + Antenna";
+"func.hs_peito" = "HS Chest";
+
+"access.activate" = "Activate Access";
+"access.title" = "Access";
+"access.ok" = "Access activated successfully.";
+"access.failed" = "Could not activate access. Try again.";
+
+"alert.injected.title" = "Injected successfully";
+"alert.injected.message" = "The function was applied to the game.";
+"alert.disabled.title" = "Disabled successfully";
+"alert.disabled.message" = "The original file was restored.";
+"alert.error.title" = "Error";
+"button.close" = "Close";
+"button.save" = "Save";
+
+"account.device" = "Device";
+"account.battery" = "Battery";
+"account.battery.unknown" = "Unavailable";
+"account.ios" = "iOS Version";
+"account.compatible" = "Compatibility";
+"account.compatible.yes" = "Compatible";
+"account.compatible.no" = "Incompatible";
+"account.access" = "Access";
+"account.key" = "Access Key";
+"account.key.empty" = "Not set — tap to add";
+"account.key.hint" = "Enter your access key.";
+"account.deviceid" = "Device ID";
+"account.about" = "About";
+"account.credits" = "External iOS — All rights reserved · ruanwq";
+
+"error.INVALID_KEY" = "Invalid access key.";
+"error.KEY_EXPIRED" = "Access key expired.";
+"error.DEVICE_LIMIT" = "Device limit reached for this key.";
+"error.GAME_NOT_FOUND" = "Game not found.";
+"error.FUNCTION_NOT_FOUND" = "Function not found.";
+"error.FUNCTION_INACTIVE" = "This function is not active.";
+"error.UP_TO_DATE" = "Already up to date.";
+"error.NETWORK" = "Network error. Try again.";
+"error.CHECKSUM_MISMATCH" = "Downloaded file is corrupted.";
+"error.FILE_NOT_FOUND_IN_CONTAINER" = "File not found in the game container.";
+"error.BACKUP_FAILED" = "Could not create a backup.";
+"error.REPLACE_FAILED" = "Could not replace the file.";
+"error.RESTORE_FAILED" = "Could not restore the original file.";
+"error.INCOMPATIBLE_IOS" = "This iOS version is not supported.";
+"error.EXPLOIT_FAILED" = "Could not get access on this device.";
+"error.ACCESS_GRANT_FAILED" = "Could not access the game container.";
+"error.APP_GROUP_MISSING" = "App Group missing. Re-sign the app with an App Group.";
+"error.PERMISSION_DENIED" = "Permission denied.";
