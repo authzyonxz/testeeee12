@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" font-family="-apple-system, Segoe UI, sans-serif">
+  <rect width="1180" height="640" fill="#0B0D12"/>
+
+  <!-- Aba Início -->
+  <g transform="translate(40,40)">
+    <rect width="340" height="560" rx="36" fill="#0B0D12" stroke="#232a39" stroke-width="2"/>
+    <!-- status bar -->
+    <text x="40" y="42" fill="#8b93a7" font-size="14">9:41</text>
+    <text x="290" y="42" fill="#8b93a7" font-size="14">🔋 87%</text>
+    <!-- nav -->
+    <text x="40" y="92" fill="#e8ecf4" font-size="22" font-weight="600">Início</text>
+    <!-- segmented -->
+    <rect x="40" y="112" width="260" height="34" rx="10" fill="#151923"/>
+    <rect x="40" y="112" width="130" height="34" rx="10" fill="#7C5CFF"/>
+    <text x="72" y="134" fill="#fff" font-size="14" font-weight="600">Free Fire</text>
+    <text x="196" y="134" fill="#8b93a7" font-size="14">Free Fire MAX</text>
+    <!-- cards -->
+    <g>
+      <rect x="40" y="170" width="260" height="74" rx="14" fill="#151923"/>
+      <circle cx="66" cy="207" r="16" fill="#232b39"/>
+      <text x="60" y="212" fill="#7C5CFF" font-size="15">◎</text>
+      <text x="94" y="202" fill="#e8ecf4" font-size="16" font-weight="600">HS Alto</text>
+      <text x="94" y="222" fill="#8b93a7" font-size="11">ff:hs_alto · v1</text>
+      <rect x="244" y="194" width="42" height="26" rx="13" fill="#31C48D"/>
+      <circle cx="273" cy="207" r="11" fill="#fff"/>
+    </g>
+    <g>
+      <rect x="40" y="256" width="260" height="74" rx="14" fill="#151923"/>
+      <circle cx="66" cy="293" r="16" fill="#232b39"/>
+      <text x="60" y="298" fill="#7C5CFF" font-size="15">⌖</text>
+      <text x="94" y="288" fill="#e8ecf4" font-size="16" font-weight="600">HS Pescoço + Antena</text>
+      <text x="94" y="308" fill="#8b93a7" font-size="11">ff:hs_pescoco</text>
+      <rect x="244" y="280" width="42" height="26" rx="13" fill="#232b39"/>
+      <circle cx="258" cy="293" r="11" fill="#8b93a7"/>
+    </g>
+    <g>
+      <rect x="40" y="342" width="260" height="74" rx="14" fill="#151923"/>
+      <circle cx="66" cy="379" r="16" fill="#232b39"/>
+      <text x="60" y="384" fill="#7C5CFF" font-size="15">♥</text>
+      <text x="94" y="374" fill="#e8ecf4" font-size="16" font-weight="600">HS Peito</text>
+      <text x="94" y="394" fill="#8b93a7" font-size="11">ff:hs_peito</text>
+      <rect x="244" y="366" width="42" height="26" rx="13" fill="#232b39"/>
+      <circle cx="258" cy="379" r="11" fill="#8b93a7"/>
+    </g>
+    <!-- alerta -->
+    <rect x="60" y="452" width="220" height="86" rx="16" fill="#1c2130" stroke="#2a3145"/>
+    <text x="170" y="482" fill="#e8ecf4" font-size="15" font-weight="600" text-anchor="middle">Injetado com sucesso</text>
+    <text x="170" y="504" fill="#8b93a7" font-size="11" text-anchor="middle">A função foi aplicada no jogo.</text>
+    <rect x="60" y="516" width="220" height="1" fill="#2a3145"/>
+    <text x="170" y="530" fill="#7C5CFF" font-size="14" font-weight="600" text-anchor="middle">Fechar</text>
+    <!-- tab bar -->
+    <rect x="40" y="494" width="0" height="0"/>
+    <rect x="40" y="536" width="260" height="24" rx="0" fill="none"/>
+    <text x="80" y="582" fill="#7C5CFF" font-size="16">⌂ Início</text>
+    <text x="220" y="582" fill="#8b93a7" font-size="16">◉ Conta</text>
+  </g>
+
+  <!-- Aba Conta -->
+  <g transform="translate(420,40)">
+    <rect width="340" height="560" rx="36" fill="#0B0D12" stroke="#232a39" stroke-width="2"/>
+    <text x="40" y="92" fill="#e8ecf4" font-size="22" font-weight="600">Conta</text>
+    <text x="40" y="122" fill="#8b93a7" font-size="12">DISPOSITIVO</text>
+    <rect x="40" y="136" width="260" height="150" rx="14" fill="#151923"/>
+    <text x="58" y="166" fill="#e8ecf4" font-size="14">Bateria</text>
+    <text x="270" y="166" fill="#31C48D" font-size="14" text-anchor="end">87%</text>
+    <rect x="58" y="180" width="224" height="1" fill="#232b39"/>
+    <text x="58" y="208" fill="#e8ecf4" font-size="14">Versão do iOS</text>
+    <text x="270" y="208" fill="#8b93a7" font-size="12" text-anchor="end">27.2.1 (23C71)</text>
+    <rect x="58" y="222" width="224" height="1" fill="#232b39"/>
+    <text x="58" y="250" fill="#e8ecf4" font-size="14">Compatibilidade</text>
+    <text x="270" y="250" fill="#31C48D" font-size="14" font-weight="600" text-anchor="end">Compatível</text>
+    <text x="40" y="312" fill="#8b93a7" font-size="12">ACESSO</text>
+    <rect x="40" y="326" width="260" height="88" rx="14" fill="#151923"/>
+    <text x="58" y="356" fill="#e8ecf4" font-size="14">Chave de acesso</text>
+    <text x="270" y="356" fill="#7C5CFF" font-size="12" text-anchor="end">EXT-••••-1234</text>
+    <rect x="58" y="370" width="224" height="1" fill="#232b39"/>
+    <text x="58" y="398" fill="#e8ecf4" font-size="14">ID do dispositivo</text>
+    <text x="270" y="398" fill="#8b93a7" font-size="11" text-anchor="end">A1B2…9F0E</text>
+    <text x="40" y="452" fill="#8b93a7" font-size="12">SOBRE</text>
+    <rect x="40" y="466" width="260" height="44" rx="14" fill="#151923"/>
+    <text x="58" y="494" fill="#e8ecf4" font-size="14">External iOS</text>
+    <text x="270" y="494" fill="#8b93a7" font-size="10" text-anchor="end">© ruanwq</text>
+  </g>
+
+  <!-- Paleta -->
+  <g transform="translate(800,60)">
+    <text x="0" y="0" fill="#8b93a7" font-size="13">PALETA</text>
+    <g transform="translate(0,20)">
+      <rect width="120" height="34" rx="8" fill="#0B0D12"/><text x="132" y="24" fill="#8b93a7" font-size="13">#0B0D12 fundo</text>
+      <rect y="44" width="120" height="34" rx="8" fill="#151923"/><text x="132" y="68" fill="#8b93a7" font-size="13">#151923 cards</text>
+      <rect y="88" width="120" height="34" rx="8" fill="#7C5CFF"/><text x="132" y="112" fill="#8b93a7" font-size="13">#7C5CFF accent</text>
+      <rect y="132" width="120" height="34" rx="8" fill="#31C48D"/><text x="132" y="156" fill="#8b93a7" font-size="13">#31C48D sucesso</text>
+      <rect y="176" width="120" height="34" rx="8" fill="#E24C4C"/><text x="132" y="200" fill="#8b93a7" font-size="13">#E24C4C erro</text>
+    </g>
+    <text x="0" y="252" fill="#8b93a7" font-size="13">SF SYMBOLS</text>
+    <text x="0" y="282" fill="#e8ecf4" font-size="13">house.fill · person.crop.circle · scope ·</text>
+    <text x="0" y="304" fill="#e8ecf4" font-size="13">figure.archery · heart · checkmark.circle</text>
+  </g>
+</svg>
