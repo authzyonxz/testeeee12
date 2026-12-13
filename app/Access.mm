@@ -11,6 +11,12 @@ extern "C" {
 
 #import <UIKit/UIKit.h>
 #include <string.h>
+#include <setjmp.h>
+
+// Buffer de segurança: qualquer kexploit_abort fora da fase do exploit
+// volta para cá em vez de matar o app (exit).
+volatile int g_chainActive = 0;
+jmp_buf g_chainJmp;
 
 static const char *GameBundle(const char *gameId) {
     if (!gameId) return NULL;
@@ -49,16 +55,35 @@ BOOL EXAppGroupMissing(void) {
 }
 
 // Cadeia kernel REAL do 3106 (kexploit_opa334 -> proc_self -> sandbox_escape -> probe).
+// Falhas são recuperadas (setjmp/longjmp): o app NUNCA é encerrado aqui.
 static int KernelSetup(void) {
     if (sandbox_access_is_active() == 1) return 0;
+    if (setjmp(g_chainJmp) != 0) {
+        g_chainActive = 0;
+        return -100; // falha recuperada — o app continua vivo
+    }
+    g_chainActive = 1;
+    int result = 0;
     int ret = kexploit_opa334();
-    if (ret != 0) return -1;
+    if (ret != 0) {
+        result = -1;
+        goto done;
+    }
     uint64_t selfProc = proc_self();
-    if (selfProc == 0) return -2;
+    if (selfProc == 0) {
+        result = -2;
+        goto done;
+    }
     int sbx = sandbox_escape(selfProc);
-    if (sbx == 0 && sandbox_access_is_active() == 1) return 0;
-    // iOS 17/18: kernel R/W sozinho ainda é estado ativo (comportamento do 3106).
-    return 0;
+    if (sbx == 0 && sandbox_access_is_active() == 1) {
+        result = 0;
+    } else {
+        // iOS 17/18: kernel R/W sozinho ainda é estado ativo (comportamento do 3106).
+        result = 0;
+    }
+done:
+    g_chainActive = 0;
+    return result;
 }
 
 BOOL EXActivateAccess(void) {
