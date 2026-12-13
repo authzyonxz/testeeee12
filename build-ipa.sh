@@ -33,7 +33,7 @@ clang -target "$TARGET" -isysroot "$SDK" -fuse-ld=lld -o "$BUILD/$APP" "$BUILD"/
   -F"$SDK/System/Library/Frameworks" \
   -framework UIKit -framework Foundation -framework UniformTypeIdentifiers \
   -framework IOSurface -framework Security \
-  -L"$SDK/usr/lib" -lz -lcommonCrypto -lobjc -lc++ -lSystem
+  -L"$SDK/usr/lib" -lz -lobjc -lc++ -lSystem
 
 echo "BUNDLE"
 mkdir -p "$BUILD/$APP.app"
