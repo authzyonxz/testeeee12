@@ -15,7 +15,7 @@ echo "SDK: $SDK"
 APP=ExternalIOS
 BUILD=build-ipa
 TARGET="arm64-apple-ios14.0"
-CFLAGS="-target $TARGET -isysroot $SDK -fobjc-arc -fblocks -std=gnu++20 -Wno-unused-parameter -Wno-deprecated-declarations -I. -Iapp -Iapp/access"
+CFLAGS="-target $TARGET -isysroot $SDK -fobjc-arc -fblocks -Wno-unused-parameter -Wno-deprecated-declarations -I. -Iapp -Iapp/access"
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/obj"
@@ -23,7 +23,9 @@ mkdir -p "$BUILD/obj"
 for f in app/*.m app/*.mm app/access/*.c app/access/*.m; do
   out="$BUILD/obj/$(basename "${f%.*}").o"
   echo "CC $f"
-  clang $CFLAGS -c "$f" -o "$out"
+  extra=""
+  case "$f" in *.mm) extra="-std=gnu++20" ;; esac
+  clang $CFLAGS $extra -c "$f" -o "$out"
 done
 
 echo "LINK"
