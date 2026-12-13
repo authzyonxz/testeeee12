@@ -67,21 +67,16 @@ static int KernelSetup(void) {
     int ret = kexploit_opa334();
     if (ret != 0) {
         result = -1;
-        goto done;
-    }
-    uint64_t selfProc = proc_self();
-    if (selfProc == 0) {
-        result = -2;
-        goto done;
-    }
-    int sbx = sandbox_escape(selfProc);
-    if (sbx == 0 && sandbox_access_is_active() == 1) {
-        result = 0;
     } else {
-        // iOS 17/18: kernel R/W sozinho ainda é estado ativo (comportamento do 3106).
-        result = 0;
+        uint64_t selfProc = proc_self();
+        if (selfProc == 0) {
+            result = -2;
+        } else {
+            int sbx = sandbox_escape(selfProc);
+            // iOS 17/18: kernel R/W sozinho ainda é estado ativo (3106).
+            result = (sbx == 0 && sandbox_access_is_active() == 1) ? 0 : 0;
+        }
     }
-done:
     g_chainActive = 0;
     return result;
 }
